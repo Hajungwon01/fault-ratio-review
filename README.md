@@ -40,6 +40,35 @@ uvicorn app.main:app --reload --port 8000
 http://localhost:8000/health 로 동작을 확인합니다. **키가 없으면 mock 모드**로 전체 흐름이 돌지만 응답은 가짜이며 질문은 생성되지 않습니다.
 실제 모델을 쓰면 요청 한 번에 LLM 호출이 약 10~17회, 수십 초(최근 평균 약 35~47초) 걸리고 비용이 듭니다.
 
+### Docker 로 실행
+
+저장소 루트에서 실행합니다(Docker Desktop 필요). 이미지에는 백엔드 코드와 기준표만 들어가며 `.env` 와 API 키는 넣지 않습니다.
+
+mock 모드(실제 호출 없음, 비용 없음):
+
+```bash
+docker compose -f compose.yaml -f compose.mock.yaml up --build
+```
+
+`backend/.env` 설정으로 실행 (**API 키가 있으면 실제 모델을 호출해 비용이 듭니다**. 파일이 없으면 mock 모드):
+
+```bash
+docker compose up --build
+```
+
+종료하고 컨테이너 정리:
+
+```bash
+docker compose down
+```
+
+- http://localhost:8000/docs 에서 API 를 확인합니다. `/health` 의 `llm_mock_mode` 로 어느 모드인지 알 수 있습니다.
+- 접속은 내 컴퓨터(`127.0.0.1`)로 제한했습니다. 인증과 호출 제한이 없어 외부에 열면 안 됩니다.
+- 내부용 `/assess` 는 Docker 실행에서 꺼져 있습니다.
+- 이미지에는 임베딩 검색 의존성이 없어 `CHART_SEARCH_MODE` 가 `embedding`/`hybrid` 여도 키워드 검색으로 동작합니다.
+- compose 없이 mock 으로만 띄우려면 `docker build -t fault-ratio .` 후 `docker run --rm -p 127.0.0.1:8000:8000 fault-ratio`.
+- 프론트엔드는 이미지에 포함되지 않습니다. 아래처럼 파일로 열면 이 컨테이너에 접속합니다.
+
 ### 프론트엔드
 
 `frontend/index.html` 을 브라우저로 열면 됩니다(백엔드가 `localhost:8000` 에서 실행 중이어야 함). 다른 주소는 `index.html?api=http://주소:포트` 로 지정합니다. 빌드 도구는 없습니다.

@@ -1,0 +1,6 @@
+# compose.yaml 위에 덧씌워 API 키를 비운다 → 실제 호출 없는 mock 모드 (비용 없음)
+services:
+  api:
+    environment:
+      OPENAI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
