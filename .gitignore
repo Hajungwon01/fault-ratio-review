@@ -6,7 +6,8 @@ venv/
 *.egg-info/
 
 # Env
-.env
+.env*
+!.env.example
 
 # Node
 node_modules/
