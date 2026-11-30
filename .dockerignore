@@ -1,0 +1,12 @@
+# 하위 폴더까지 제외하려면 **/ 가 필요하다 (그냥 .env 는 루트의 파일만 제외한다)
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.cache
+**/.pytest_cache
+.git
+.idea
+docs
+backend/eval/results
