@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
+from app.core.chart_lookup import get_catalog  # noqa: E402
 from app.evaluation.baseline import run_baseline, summarize_baseline, to_dicts  # noqa: E402
 from app.evaluation.scenarios import load_results, load_scenarios, summarize  # noqa: E402
 
@@ -36,6 +37,10 @@ def main() -> int:
     ap.add_argument("--save", action="store_true", help="결과를 eval/results/ 에 저장")
     ap.add_argument("-v", "--verbose", action="store_true", help="시나리오별 표 출력")
     args = ap.parse_args()
+    if get_catalog().data_kind == "sample":
+        print("검색 정확도를 재는 도구라 전체 기준표가 필요합니다. 샘플(소수 도표)로는 후보가 적어 수치가 부풀려집니다.\n"
+              "scripts/scrape_knia_charts.py 로 전체 데이터를 수집한 뒤 다시 실행하세요.")
+        return 2
 
     scenarios = load_scenarios(args.set)
     merged = {}

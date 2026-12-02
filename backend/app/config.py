@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     # 도표 검색 방식: keyword | embedding | hybrid (embedding/hybrid 는 requirements-embedding.txt 필요)
     chart_search_mode: str = "keyword"
 
+    # 기준표 데이터 파일. 비우면 전체 데이터(fault_ratio_reference.json, 저장소에 없음 — 수집 스크립트로 생성)를 쓰고,
+    # 없으면 저장소에 포함된 샘플(fault_ratio_sample.json)로 동작한다.
+    chart_data_path: str = ""
+
     # 내부·개발용 /assess (FaultReport 전체: 보기별 도표·과실, 위원 의견 포함). 사용자에게 공개하는 환경에서는 false 로 끈다.
     internal_api_enabled: bool = True
 

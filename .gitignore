@@ -21,6 +21,10 @@ Thumbs.db
 .idea/*
 !.idea/runConfigurations/
 
+# 기준표 전체 데이터 (저작권이 손해보험협회에 있어 저장소에 올리지 않는다 — scripts/scrape_knia_charts.py 로 생성.
+# 저장소에는 샘플 backend/app/data/fault_ratio_sample.json 만 둔다)
+backend/app/data/fault_ratio_reference.json
+
 # 임베딩 벡터 캐시 등 로컬 산출물
 backend/.cache/
 

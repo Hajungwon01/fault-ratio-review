@@ -42,6 +42,10 @@ def main() -> int:
     ap.add_argument("--modes", default="keyword,embedding,hybrid")
     ap.add_argument("-v", "--verbose", action="store_true", help="모드별 오답 질의 출력")
     args = ap.parse_args()
+    if get_catalog().data_kind == "sample":
+        print("검색 정확도를 재는 도구라 전체 기준표가 필요합니다. 샘플(소수 도표)로는 후보가 적어 수치가 부풀려집니다.\n"
+              "scripts/scrape_knia_charts.py 로 전체 데이터를 수집한 뒤 다시 실행하세요.")
+        return 2
 
     data = json.loads(Path(args.set).read_text(encoding="utf-8"))
     items = data["items"]

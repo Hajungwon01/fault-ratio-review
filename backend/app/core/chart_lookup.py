@@ -23,7 +23,9 @@ from app.models.schemas import AccidentInput, AccidentType
 
 logger = logging.getLogger(__name__)
 
-DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "fault_ratio_reference.json"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+FULL_DATA_PATH = DATA_DIR / "fault_ratio_reference.json"   # 전체 108개 도표. 저장소에 올리지 않는다 (scripts/scrape_knia_charts.py 로 생성)
+SAMPLE_DATA_PATH = DATA_DIR / "fault_ratio_sample.json"    # 저장소에 포함된 소수 도표 샘플
 RRF_K = 60  # Reciprocal Rank Fusion 상수 (표준값)
 
 # 입력의 AccidentType 은 대분류 힌트로만 쓴다. 매칭 점수에 가볍게 더해지는 키워드.
@@ -53,8 +55,9 @@ class ChartMatch:
 
 
 class ChartCatalog:
-    def __init__(self, charts: dict[str, dict[str, Any]]) -> None:
+    def __init__(self, charts: dict[str, dict[str, Any]], data_kind: str = "full") -> None:
         self.charts = charts
+        self.data_kind = data_kind  # "full" | "sample" | "custom" — 어떤 데이터로 동작 중인지 (/health 에 표시)
         self._docs = {no: self._index_text(c) for no, c in charts.items()}
         self._grams = {no: _bigrams(t) for no, t in self._docs.items()}
         n = len(charts)
@@ -135,11 +138,24 @@ class ChartCatalog:
         return scored[:limit]
 
 
+def resolve_data_path() -> tuple[Path, str]:
+    """사용할 기준표 파일과 종류. 설정(CHART_DATA_PATH) > 전체 데이터 > 샘플 순."""
+    custom = get_settings().chart_data_path
+    if custom:
+        return Path(custom), "custom"
+    if FULL_DATA_PATH.exists():
+        return FULL_DATA_PATH, "full"
+    return SAMPLE_DATA_PATH, "sample"
+
+
 @lru_cache
 def get_catalog() -> ChartCatalog:
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    path, kind = resolve_data_path()
+    data = json.loads(path.read_text(encoding="utf-8"))
     charts = {k: v for k, v in data["chart_catalog"].items() if not k.startswith("_")}
-    return ChartCatalog(charts)
+    if kind == "sample":
+        logger.warning("전체 기준표(%s)가 없어 샘플 %d개 도표로 동작합니다. 전체는 scripts/scrape_knia_charts.py 로 수집하세요.", FULL_DATA_PATH.name, len(charts))
+    return ChartCatalog(charts, kind)
 
 
 def find_candidate_charts(accident: AccidentInput, limit: int = 5) -> list[ChartMatch]:

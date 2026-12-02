@@ -22,6 +22,7 @@ from bs4 import BeautifulSoup
 
 BASE = "https://accident.knia.or.kr/myaccident-content?chartNo={no}&chartType=1"
 DATA_PATH = Path(__file__).resolve().parents[1] / "app" / "data" / "fault_ratio_reference.json"
+SAMPLE_PATH = DATA_PATH.with_name("fault_ratio_sample.json")  # 전체 파일이 없을 때(저장소를 새로 받은 경우) 메타데이터를 가져온다
 MAX_GROUP = 70  # 차1 ~ 차70
 MAX_SUB = 12
 DELAY_SEC = 0.3
@@ -136,7 +137,8 @@ def main() -> int:
             catalog[no] = parsed
             print(f"{no}  {parsed['base_ratio']}  {parsed['label']}", flush=True)
 
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    base_path = DATA_PATH if DATA_PATH.exists() else SAMPLE_PATH
+    data = {k: v for k, v in json.loads(base_path.read_text(encoding="utf-8")).items() if k != "_sample_note"}
     data["chart_catalog"] = {
         "_note": (
             "accident.knia.or.kr '차 대 차' 도표 상세 페이지를 backend/scripts/scrape_knia_charts.py 로 수집. "

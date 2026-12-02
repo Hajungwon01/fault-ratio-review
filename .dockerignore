@@ -9,4 +9,6 @@
 .git
 .idea
 docs
+# 전체 기준표는 이미지에 넣지 않는다 (이미지를 공유해도 데이터가 퍼지지 않게). 이미지는 저장소의 샘플로 동작한다
+backend/app/data/fault_ratio_reference.json
 backend/eval/results

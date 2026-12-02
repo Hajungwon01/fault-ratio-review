@@ -26,8 +26,10 @@ class RecordingLLM:
 
 
 def test_catalog_loaded_and_ratios_sum_to_100():
-    charts = get_catalog().charts
-    assert len(charts) >= 100
+    catalog = get_catalog()
+    charts = catalog.charts
+    # 전체 데이터(수집 스크립트로 생성)가 있으면 108개, 저장소의 샘플만 있으면 그 개수 이상
+    assert len(charts) >= (100 if catalog.data_kind == "full" else 20)
     for c in charts.values():
         for v in c["variants"]:
             assert v["base_ratio"]["a"] + v["base_ratio"]["b"] == 100
@@ -94,3 +96,20 @@ def test_fact_checker_parses_errors():
 
     r = asyncio.run(FactCheckerAgent(L()).run({"argument_a": "a", "argument_b": "b"}))
     assert not r.is_valid and len(r.flagged_citations) == 2
+
+
+def test_falls_back_to_sample_data_when_full_data_is_absent(tmp_path, monkeypatch):
+    """저장소를 새로 받으면 전체 데이터가 없다 — 그때도 샘플로 동작하고 어떤 데이터인지 알 수 있어야 한다."""
+    import app.core.chart_lookup as cl
+
+    monkeypatch.setattr(cl, "FULL_DATA_PATH", tmp_path / "없음.json")
+    monkeypatch.setattr(cl.get_settings(), "chart_data_path", "")
+    path, kind = cl.resolve_data_path()
+    assert kind == "sample" and path == cl.SAMPLE_DATA_PATH and path.exists()
+
+
+def test_custom_data_path_setting_wins(tmp_path, monkeypatch):
+    import app.core.chart_lookup as cl
+
+    monkeypatch.setattr(cl.get_settings(), "chart_data_path", str(tmp_path / "x.json"))
+    assert cl.resolve_data_path() == (tmp_path / "x.json", "custom")

@@ -56,6 +56,8 @@ async def health() -> dict:
         "app": settings.app_name,
         "llm_provider": settings.llm_provider,
         "llm_mock_mode": settings.llm_mock_mode,
+        "chart_data": get_catalog().data_kind,   # full | sample | custom
+        "chart_count": len(get_catalog().charts),
     }
 
 
