@@ -23,7 +23,7 @@ backend/app/
   core/tooling.py      프로바이더 중립 도구 클래스 (OpenAI/Anthropic 형식으로 변환)
   core/chart_tools.py  에이전트용 도구(search_charts/get_chart) — 도구 호출 루프에서 호출
   core/chart_lookup.py 기준표 조회 (사고 입력 → 후보 도표 → 프롬프트용 요약)
-  core/pipeline.py   라운드 진행 로직 (FaultAssessmentPipeline)
+  core/pipeline.py   라운드 진행 로직 (FaultAssessmentPipeline, LangGraph StateGraph)
   agents/base.py     BaseAgent, ReviewerAgent 공통 클래스
   agents/*.py        7개 에이전트 구현체와 진행 에이전트(질문 계획 포함)
   core/clarify.py, sessions.py, user_flow.py, user_summary.py, user_text.py  사용자용 질문·세션·설명 생성과 검증
@@ -40,7 +40,9 @@ backend/app/
   모델이 `search_charts`/`get_chart` 를 스스로 호출해 기준표를 확인하고, 더 이상 도구를 부르지 않으면 종료한다.
   파이프라인이 미리 넣어주는 후보 도표는 "힌트"일 뿐이고, 인용 근거는 실제 조회한 도표여야 한다.
 - 도구 호출 기록은 `AgentArgument.tool_calls` 에 남는다 (공방 뷰는 Stretch 로 미구현).
-- 라운드 순서·병렬 실행(`asyncio.gather`)은 여전히 코드(`FaultAssessmentPipeline`)가 통제한다.
+- 라운드 순서·병렬 실행·분기는 `FaultAssessmentPipeline` 의 LangGraph `StateGraph` 에 노드와 엣지로 정의한다. 모델이 다음 단계를 고르지 않는다.
+  LangGraph 는 흐름만 맡고 모델 호출은 `LLMClient` 를 그대로 쓴다. 체크포인터·interrupt 는 쓰지 않으며, 질문 답변 대기는 `SessionStore` 가 맡는다.
+  LangSmith 추적 환경변수(`LANGSMITH_TRACING` 등)를 켜면 그래프 상태의 사고 정황이 외부로 전송될 수 있으므로 켜지 않는다.
   위원/진행 에이전트는 현재 도구 없는 단발 호출(`complete`).
 - 에이전트가 서로를 호출하는 자율 오케스트레이션(Managed Agents multiagent 등)은 도입하지 않았다 — 심사 흐름이 고정이라
   코드 통제가 재현성·디버깅에 유리하다. 필요해지면 재검토.

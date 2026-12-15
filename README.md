@@ -115,7 +115,7 @@ python scripts/eval_chart_search.py -v                         # 검색 방식 �
 backend/app/
   main.py           FastAPI 엔트리 (/v1/assess, /v1/assess/{id}/answer, /health, 내부용 /assess)
   agents/           7개 에이전트와 진행 에이전트(질문 계획 포함)
-  core/             파이프라인, LLM 클라이언트, 기준표 조회·검색, 검증 코드, 사용자용 흐름·세션
+  core/             파이프라인(LangGraph StateGraph), LLM 클라이언트, 기준표 조회·검색, 검증 코드, 사용자용 흐름·세션
   models/           Pydantic 스키마
   evaluation/       시나리오 평가·baseline
   data/             fault_ratio_sample.json (샘플 23개 도표). 전체 fault_ratio_reference.json 은 저장소에 없음(수집 스크립트로 생성)

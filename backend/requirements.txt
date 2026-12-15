@@ -6,3 +6,4 @@ python-dotenv>=1.0.1
 openai>=1.0.0
 anthropic>=1.0.0
 numpy>=1.26
+langgraph>=1.3,<2
